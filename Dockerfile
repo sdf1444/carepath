@@ -1,8 +1,9 @@
-FROM ruby:3.3.8-slim
+FROM ruby:3.4.10-slim
 RUN apt-get update -qq && apt-get install --no-install-recommends -y build-essential libpq-dev postgresql-client curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /rails
-COPY Gemfile ./
+COPY Gemfile Gemfile.lock ./
 RUN bundle install
 COPY . .
+RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
 EXPOSE 3000
 CMD ["bin/rails", "server", "-b", "0.0.0.0"]

@@ -6,7 +6,7 @@ CarePath is a portfolio Ruby on Rails application demonstrating a clinician case
 
 ## Stack
 
-Ruby 3.4.10, Rails 8.1.3, Hotwire/Turbo, PostgreSQL, Sidekiq/Redis, RSpec, Docker and GitHub Actions.
+Ruby 3.4.10, Rails 8.1.3, Tailwind CSS, Propshaft, Hotwire/Turbo, PostgreSQL, Sidekiq/Redis, RSpec, Docker and GitHub Actions.
 
 ## Features
 
@@ -48,8 +48,10 @@ Requires Ruby 3.4.10, PostgreSQL and Redis.
 bundle install
 bin/rails db:prepare
 bin/rails db:seed
-bin/rails server
+bin/dev
 ```
+
+`bin/dev` runs the Rails server and rebuilds Tailwind CSS as templates change. For production assets, run `bin/rails assets:precompile`.
 
 ## Tests
 

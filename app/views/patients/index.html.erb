@@ -1,2 +1,65 @@
-<h1>Patients</h1><div class="card"><%= form_with url: patients_path, method: :get do |f| %><div class="grid"><div><%= f.label :q, "Search" %><%= f.text_field :q, value: params[:q], placeholder:"Name or reference" %></div><div><%= f.label :stage %><%= f.select :stage, Patient.stages.keys.map{|s| [s.titleize,s]}, {include_blank:"All stages", selected:params[:stage]} %></div></div><%= f.submit "Filter", class:"button" %><% end %></div>
-<div class="card"><table><% @patients.each do |p| %><tr><td><%= link_to p.name, patient_path(p) %></td><td><%= p.reference %></td><td><span class="badge"><%= p.stage.titleize %></span></td><td><%= p.next_action %></td></tr><% end %></table></div>
+<section class="mb-8">
+  <p class="mb-2 text-sm font-semibold text-teal-700">Care team directory</p>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-3xl font-bold sm:text-4xl">Patients</h1>
+      <p class="mt-2 text-sm text-slate-600">Find a patient and review their current care pathway.</p>
+    </div>
+    <p class="text-sm text-slate-500"><span class="font-semibold text-slate-800"><%= @patients.size %></span> <%= "result".pluralize(@patients.size) %></p>
+  </div>
+</section>
+
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+  <%= form_with url: patients_path, method: :get, class: "grid gap-4 md:grid-cols-[minmax(0,1fr)_15rem_auto] md:items-end" do |form| %>
+    <div>
+      <%= form.label :q, "Search patients" %>
+      <%= form.search_field :q, value: params[:q], placeholder: "Name or reference", autocomplete: "off" %>
+    </div>
+    <div>
+      <%= form.label :stage, "Care stage" %>
+      <%= form.select :stage, Patient.stages.keys.map { |stage| [stage.titleize, stage] }, { include_blank: "All stages", selected: params[:stage] } %>
+    </div>
+    <div class="flex gap-2">
+      <%= form.submit "Apply filters", class: "w-full cursor-pointer rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-600/20 md:w-auto" %>
+      <% if params[:q].present? || params[:stage].present? %>
+        <%= link_to "Clear", patients_path, class: "inline-flex items-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50" %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="min-w-[680px]">
+      <thead>
+        <tr><th scope="col">Patient</th><th scope="col">Care stage</th><th scope="col">Next action</th><th scope="col">Assigned clinician</th><th scope="col">Actions</th></tr>
+      </thead>
+      <tbody>
+        <% @patients.each do |patient| %>
+          <% stage_class = { "referral" => "bg-sky-50 text-sky-800 ring-sky-700/10", "assessment" => "bg-indigo-50 text-indigo-800 ring-indigo-700/10", "treatment" => "bg-teal-50 text-teal-800 ring-teal-700/10", "review" => "bg-violet-50 text-violet-800 ring-violet-700/10", "discharged" => "bg-slate-100 text-slate-700 ring-slate-600/10" }.fetch(patient.stage, "bg-slate-100 text-slate-700 ring-slate-600/10") %>
+          <tr class="transition hover:bg-slate-50">
+            <td>
+              <%= link_to patient.name, patient_path(patient), class: "font-semibold text-slate-900 hover:text-teal-800" %>
+              <span class="mt-1 block text-xs text-slate-500"><%= patient.reference %></span>
+            </td>
+            <td><span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset <%= stage_class %>"><%= patient.stage.titleize %></span></td>
+            <td class="max-w-xs">
+              <span class="block truncate text-slate-800"><%= patient.next_action %></span>
+              <% if patient.next_action_on %><span class="mt-1 block text-xs text-slate-500">Due <%= patient.next_action_on.to_fs(:long) %></span><% end %>
+            </td>
+            <td><%= patient.clinician.name %></td>
+            <td class="text-right"><%= link_to "View", patient_path(patient), class: "font-semibold text-teal-700 hover:text-teal-900" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @patients.empty? %>
+    <div class="border-t border-slate-100 px-6 py-14 text-center">
+      <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500" aria-hidden="true">⌕</div>
+      <h2 class="mt-4 text-base font-semibold">No matching patients</h2>
+      <p class="mt-1 text-sm text-slate-500">Try another name, reference, or care stage.</p>
+      <%= link_to "Clear filters", patients_path, class: "mt-4 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-900" %>
+    </div>
+  <% end %>
+</section>

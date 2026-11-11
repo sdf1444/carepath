@@ -1,2 +1,62 @@
-<!DOCTYPE html><html><head><title>CarePath</title><meta name="viewport" content="width=device-width,initial-scale=1"><%= csrf_meta_tags %><%= csp_meta_tag %><%= stylesheet_link_tag "application", "data-turbo-track": "reload" %><%= javascript_importmap_tags %></head>
-<body><nav><strong><%= link_to "CarePath", root_path %></strong><div><% if current_user %><%= link_to "Patients", patients_path %> · <%= current_user.name %> · <%= button_to "Sign out", logout_path, method: :delete, form: {style:"display:inline"} %><% end %></div></nav><main class="container"><% if notice %><div class="notice"><%= notice %></div><% end %><% if alert %><div class="notice alert"><%= alert %></div><% end %><%= yield %></main></body></html>
+<!DOCTYPE html>
+<html class="h-full">
+  <head>
+    <title>CarePath — Care coordination</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-full">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 lg:px-8">
+        <%= link_to root_path, class: "flex shrink-0 items-center gap-3 rounded-lg focus:outline-none focus:ring-4 focus:ring-teal-600/15" do %>
+          <span class="flex size-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white shadow-sm">C</span>
+          <span>
+            <span class="block text-base font-bold tracking-tight text-slate-950">CarePath</span>
+            <span class="hidden text-xs text-slate-500 sm:block">Care coordination</span>
+          </span>
+        <% end %>
+
+        <% if current_user %>
+          <nav aria-label="Main navigation" class="flex items-center gap-1 sm:gap-4">
+            <%= link_to "Caseload", root_path, class: "#{current_page?(root_path) ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'} rounded-lg px-2 py-2 text-sm font-medium transition sm:px-3" %>
+            <%= link_to "Patients", patients_path, class: "#{current_page?(patients_path) ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'} rounded-lg px-2 py-2 text-sm font-medium transition sm:px-3" %>
+            <span class="hidden h-8 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
+            <span class="hidden text-sm font-medium text-slate-700 md:block"><%= current_user.name %></span>
+            <%= button_to "Sign out", logout_path, method: :delete, class: "rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 sm:px-3" %>
+          </nav>
+        <% else %>
+          <span class="hidden items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 sm:inline-flex">
+            <span class="size-2 rounded-full bg-teal-600"></span>
+            Secure demo workspace
+          </span>
+        <% end %>
+      </div>
+    </header>
+
+    <main class="mx-auto min-h-[calc(100vh-9rem)] max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <% if notice %>
+        <div role="status" class="mb-6 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900 shadow-sm">
+          <span class="mt-0.5 font-bold" aria-hidden="true">✓</span>
+          <%= notice %>
+        </div>
+      <% end %>
+      <% if alert %>
+        <div role="alert" class="mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-sm">
+          <span class="mt-0.5 font-bold" aria-hidden="true">!</span>
+          <%= alert %>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <span>CarePath <%= Date.current.year %></span>
+        <span>Demonstration only · All patient information is synthetic</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,4 +1,111 @@
-<h1><%= @patient.name %></h1><p class="small"><%= @patient.reference %> · Clinician: <%= @patient.clinician.name %></p>
-<div class="card"><h2>Care pathway</h2><div class="timeline"><% stages=Patient.stages.keys; current=stages.index(@patient.stage); stages.each_with_index do |s,i| %><span class="stage <%= 'done' if i < current %> <%= 'current' if i == current %>"><%= i < current ? '✓ ' : '' %><%= s.titleize %></span><% end %></div><p><strong>Next action:</strong> <%= @patient.next_action %> <%= "— #{@patient.next_action_on.to_fs(:long)}" if @patient.next_action_on %></p></div>
-<div class="grid"><div class="card"><h2>Outcome history</h2><% @patient.outcomes.order(:recorded_on).each do |o| %><p><strong><%= o.label %></strong> — <%= o.score %> <span class="small">(<%= o.recorded_on %>)</span></p><% end %></div><div class="card"><h2>Update pathway</h2><%= form_with url: patient_care_transitions_path(@patient) do |f| %><%= f.label :to_stage, "Move to" %><%= f.select :to_stage, Patient.stages.keys.map{|s| [s.titleize,s]} %><%= f.label :reason %><%= f.text_area :reason, required:true, placeholder:"Reason for transition" %><%= f.submit "Update pathway", class:"button" %><% end %></div></div>
-<div class="card"><h2>Audit history</h2><table><thead><tr><th>When</th><th>Change</th><th>Clinician</th><th>Reason</th></tr></thead><tbody><% @patient.care_transitions.order(created_at: :desc).each do |t| %><tr><td><%= t.created_at.to_fs(:short) %></td><td><%= t.from_stage.titleize %> → <%= t.to_stage.titleize %></td><td><%= t.clinician.name %></td><td><%= t.reason %></td></tr><% end %></tbody></table></div>
+<div class="mb-6">
+  <%= link_to patients_path, class: "mb-5 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-teal-800" do %>
+    <span aria-hidden="true">←</span> Back to patients
+  <% end %>
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <p class="mb-2 text-sm font-semibold text-teal-700">Patient record</p>
+      <h1 class="text-3xl font-bold sm:text-4xl"><%= @patient.name %></h1>
+      <p class="mt-2 text-sm text-slate-500"><%= @patient.reference %><span class="mx-2 text-slate-300">•</span>Assigned to <span class="font-medium text-slate-700"><%= @patient.clinician.name %></span></p>
+    </div>
+    <span class="inline-flex w-fit rounded-full bg-teal-50 px-3 py-1.5 text-sm font-semibold text-teal-800 ring-1 ring-inset ring-teal-700/10"><%= @patient.stage.titleize %></span>
+  </div>
+</div>
+
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <h2 class="text-lg font-semibold">Care pathway</h2>
+      <p class="mt-1 text-sm text-slate-500">Current stage and progress through the pathway.</p>
+    </div>
+    <div class="rounded-lg bg-amber-50 px-4 py-3 sm:min-w-64">
+      <p class="text-xs font-semibold uppercase tracking-wide text-amber-800">Next action</p>
+      <p class="mt-1 text-sm font-semibold text-slate-900"><%= @patient.next_action %></p>
+      <% if @patient.next_action_on %><p class="mt-1 text-xs text-slate-600">Due <%= @patient.next_action_on.to_fs(:long) %></p><% end %>
+    </div>
+  </div>
+  <% stages = Patient.stages.keys %>
+  <% current_stage = stages.index(@patient.stage) %>
+  <ol class="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <% stages.each_with_index do |stage, index| %>
+      <% is_complete = index < current_stage %>
+      <% is_current = index == current_stage %>
+      <li class="flex items-center gap-2 rounded-lg border <%= is_current ? 'border-teal-200 bg-teal-50' : (is_complete ? 'border-emerald-100 bg-emerald-50/60' : 'border-slate-200 bg-white') %> px-3 py-2.5">
+        <span class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold <%= is_current ? 'bg-teal-700 text-white' : (is_complete ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500') %>"><%= is_complete ? "✓" : index + 1 %></span>
+        <span class="text-xs font-semibold <%= is_current ? 'text-teal-900' : (is_complete ? 'text-emerald-900' : 'text-slate-500') %>"><%= stage.titleize %></span>
+      </li>
+    <% end %>
+  </ol>
+</section>
+
+<div class="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.8fr)]">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+      <h2 class="text-lg font-semibold">Outcome history</h2>
+      <p class="mt-1 text-sm text-slate-500">Recorded measures for this care pathway.</p>
+    </div>
+    <% outcomes = @patient.outcomes.order(:recorded_on) %>
+    <% if outcomes.any? %>
+      <ul class="divide-y divide-slate-100 px-5 sm:px-6">
+        <% outcomes.each do |outcome| %>
+          <li class="flex items-center justify-between gap-4 py-4">
+            <div>
+              <p class="text-sm font-semibold text-slate-800"><%= outcome.label %></p>
+              <p class="mt-1 text-xs text-slate-500">Recorded <%= outcome.recorded_on.to_fs(:long) %></p>
+            </div>
+            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-800"><%= outcome.score %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="px-6 py-8 text-sm text-slate-500">No outcome measures have been recorded.</p>
+    <% end %>
+  </section>
+
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+      <h2 class="text-lg font-semibold">Update pathway</h2>
+      <p class="mt-1 text-sm text-slate-500">Record an authorised care-stage change.</p>
+    </div>
+    <div class="p-5 sm:p-6">
+      <%= form_with url: patient_care_transitions_path(@patient), class: "space-y-4" do |form| %>
+        <div>
+          <%= form.label :to_stage, "Move to" %>
+          <%= form.select :to_stage, Patient.stages.keys.map { |stage| [stage.titleize, stage] }, { include_blank: "Choose a stage" } %>
+        </div>
+        <div>
+          <%= form.label :reason %>
+          <%= form.text_area :reason, required: true, rows: 3, placeholder: "Explain the reason for this change" %>
+        </div>
+        <%= form.submit "Update pathway", class: "w-full cursor-pointer rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-600/20" %>
+      <% end %>
+    </div>
+  </section>
+</div>
+
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+    <h2 class="text-lg font-semibold">Audit history</h2>
+    <p class="mt-1 text-sm text-slate-500">A record of pathway changes and the clinician who made them.</p>
+  </div>
+  <% transitions = @patient.care_transitions.order(created_at: :desc) %>
+  <% if transitions.any? %>
+    <div class="overflow-x-auto">
+      <table class="min-w-[640px]">
+        <thead><tr><th scope="col">Date and time</th><th scope="col">Change</th><th scope="col">Clinician</th><th scope="col">Reason</th></tr></thead>
+        <tbody>
+          <% transitions.each do |transition| %>
+            <tr>
+              <td class="whitespace-nowrap"><%= transition.created_at.to_fs(:short) %></td>
+              <td><span class="font-medium text-slate-800"><%= transition.from_stage.titleize %></span><span class="mx-2 text-slate-400" aria-hidden="true">→</span><span class="font-medium text-teal-800"><%= transition.to_stage.titleize %></span></td>
+              <td><%= transition.clinician.name %></td>
+              <td class="max-w-sm"><%= transition.reason %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="px-6 py-8 text-sm text-slate-500">No pathway changes have been recorded yet.</p>
+  <% end %>
+</section>

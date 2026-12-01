@@ -6,10 +6,12 @@ class PatientsController < ApplicationController
     @patients = @patients.order(:name)
   end
   def show
-    @patient = visible_patients.find(params[:id])
+    @patient = policy_scope(Patient).find(params[:id])
+    authorize @patient
+    @latest_ai_insight = @patient.ai_insights.order(created_at: :desc).first
   end
   private
   def visible_patients
-    current_user.clinician? ? current_user.patients : Patient.all
+    policy_scope(Patient)
   end
 end

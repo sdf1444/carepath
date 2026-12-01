@@ -1,4 +1,4 @@
-FROM ruby:3.4.10-slim
+FROM ruby:3.4.13-slim
 RUN apt-get update -qq && apt-get install --no-install-recommends -y build-essential libpq-dev postgresql-client curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /rails
 COPY Gemfile Gemfile.lock ./

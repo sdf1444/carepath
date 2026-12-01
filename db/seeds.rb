@@ -1,3 +1,5 @@
+raise "Refusing to seed demo credentials outside development/test" if Rails.env.production?
+
 CareTransition.delete_all; Outcome.delete_all; Patient.delete_all; User.delete_all
 clinician = User.create!(name:"Dr Alex Smith", email:"clinician@example.test", password:"password123", role: :clinician)
 lead = User.create!(name:"Dr Maya Patel", email:"lead@example.test", password:"password123", role: :clinical_lead)

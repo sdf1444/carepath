@@ -10,9 +10,32 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_28_000400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "ai_insights", force: :cascade do |t|
+    t.bigint "patient_id", null: false
+    t.bigint "requested_by_id", null: false
+    t.string "kind", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "content", default: {}, null: false
+    t.string "prompt_version", null: false
+    t.string "model"
+    t.string "input_digest", null: false
+    t.text "error_message"
+    t.integer "provider_request_count", default: 0, null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.decimal "estimated_cost", precision: 10, scale: 6, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["patient_id", "created_at"], name: "index_ai_insights_on_patient_id_and_created_at"
+    t.index ["patient_id", "kind"], name: "index_ai_insights_pending_per_patient_kind", unique: true, where: "(status = 0)"
+    t.index ["patient_id"], name: "index_ai_insights_on_patient_id"
+    t.index ["requested_by_id"], name: "index_ai_insights_on_requested_by_id"
+    t.index ["status"], name: "index_ai_insights_on_status"
+  end
 
   create_table "care_transitions", force: :cascade do |t|
     t.bigint "patient_id", null: false
@@ -60,6 +83,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_28_000400) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "ai_insights", "patients"
+  add_foreign_key "ai_insights", "users", column: "requested_by_id"
   add_foreign_key "care_transitions", "patients"
   add_foreign_key "care_transitions", "users", column: "clinician_id"
   add_foreign_key "outcomes", "patients"

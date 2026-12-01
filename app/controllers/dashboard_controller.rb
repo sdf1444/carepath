@@ -4,6 +4,6 @@ class DashboardController < ApplicationController
   end
   private
   def visible_patients
-    current_user.clinician? ? current_user.patients : Patient.all
+    policy_scope(Patient)
   end
 end

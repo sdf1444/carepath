@@ -4,9 +4,14 @@ CarePath is a portfolio Ruby on Rails application demonstrating a clinician case
 
 > **Portfolio only:** all names and clinical information are synthetic. CarePath is not a medical device, does not provide medical advice or diagnosis, and must not be used with real patient data.
 
+## Documentation
+
+- [User guide](USER_GUIDE.md) - use the application, complete care workflows, and use AI features.
+- [Architecture and operations](#architecture) - technical structure and verification commands.
+
 ## Stack
 
-Ruby 3.4.10, Rails 8.1.3, Tailwind CSS, Propshaft, Hotwire/Turbo, PostgreSQL, Sidekiq/Redis, RSpec, Docker and GitHub Actions.
+Ruby 3.4.13, Rails 8.1.4.1, Tailwind CSS, Propshaft, Hotwire/Turbo, PostgreSQL, Sidekiq/Redis, RSpec, Docker and GitHub Actions.
 
 ## Features
 
@@ -18,8 +23,23 @@ Ruby 3.4.10, Rails 8.1.3, Tailwind CSS, Propshaft, Hotwire/Turbo, PostgreSQL, Si
 - Immutable transition audit records
 - Synthetic outcome history
 - Overdue-action background job
-- RSpec service/model/job tests
+- Auditable AI case briefs with a deterministic offline provider and optional OpenAI-compatible provider
+- RSpec service/model/job/request/policy/system tests
 - Docker Compose development environment and CI workflow
+- Pundit role and patient authorization
+- Structured, auditable asynchronous AI case briefs
+- Provider retries, response limits, retention, cost metadata and CSV audit export
+
+## Engineering standards
+
+- Authorization is scoped by Pundit policies and patient ownership.
+- AI generation is asynchronous, deduplicated, schema-validated and persisted with prompt/model provenance.
+- Provider calls are bounded, retried safely and observed without logging raw patient prompts or content.
+- Care transitions remain transactional, locked and auditable.
+
+## Verification
+
+CI verifies dependencies, runs Brakeman, prepares PostgreSQL, boots Rails and runs RSpec, including RackTest system workflows. A local run requires Ruby 3.4.13, PostgreSQL and Redis.
 
 ## Run with Docker
 
@@ -34,15 +54,9 @@ Then visit `http://localhost:3000`. On first boot the database is prepared; seed
 docker compose exec web bin/rails db:seed
 ```
 
-Demo credentials:
-
-- Clinician: `clinician@example.test` / `password123`
-- Clinical lead: `lead@example.test` / `password123`
-- Admin: `admin@example.test` / `password123`
-
 ## Run locally
 
-Requires Ruby 3.4.10, PostgreSQL and Redis.
+Requires Ruby 3.4.13, PostgreSQL and Redis.
 
 ```bash
 bundle install
@@ -66,15 +80,11 @@ Controllers remain thin. `CarePath::Transition` owns the care-path invariant: it
 
 The application intentionally uses Rails-rendered views with Turbo rather than a separate SPA/API. This keeps a small workflow application cohesive while still providing responsive navigation and form submissions.
 
-## Possible next steps
+## Operations
 
-- Replace the simple session login with a production identity provider
-- Add policy objects for broader authorisation rules
-- Add Turbo Stream broadcasts for live caseload updates
-- Add appointment/reminder delivery adapters
-- Add structured audit-event export
-- Add accessibility/system tests
-- Add Terraform and an AWS deployment pipeline
+Configure `CAREPATH_AI_PROVIDER=deterministic` for offline demos or `openai` for an OpenAI-compatible provider. Optional provider settings include `OPENAI_API_KEY`, `CAREPATH_AI_MODEL`, `CAREPATH_AI_BASE_URL`, `CAREPATH_AI_RETENTION_DAYS`, `CAREPATH_AI_DAILY_LIMIT`, `CAREPATH_AI_INPUT_COST_PER_TOKEN` and `CAREPATH_AI_OUTPUT_COST_PER_TOKEN`.
+
+Run `bin/rails ai:retention` for AI retention or schedule `AiInsightRetentionJob.perform_later(retention_days: ...)`.
 
 ## Licence
 

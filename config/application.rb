@@ -5,6 +5,7 @@ module CarePath
   class Application < Rails::Application
     config.load_defaults 7.2
     config.active_job.queue_adapter = :sidekiq
+    config.active_storage.variant_processor = :disabled
     config.generators.system_tests = nil
   end
 end
